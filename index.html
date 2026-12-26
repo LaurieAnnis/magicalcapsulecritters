@@ -361,7 +361,6 @@
         }
  
         const environment = detectEnvironment();
-        environment.creatorPayPalEmail = 'laurie@unreality3d.com';
         let unityInstance = null;
  
         // Suppress the benign cross-origin "Script error." dialog.
@@ -701,6 +700,111 @@
             });
         };
  
+        // ── Platform Shell ────────────────────────────
+        // When unreality3d.com frames this page from its own origin, the shell
+        // supplies the display name and opens the platform payment frame.
+        // Proxied pages on unreality3d.com keep the injected bridges instead.
+        var SHELL_ORIGIN = 'https://unreality3d.com';
+        var inShell = window.location.origin !== SHELL_ORIGIN && window.parent !== window;
+        if (inShell) {
+            var shellName = null;
+            var shellNameAnswered = false;
+            var shellProfileRequested = false;
+            var shellPendingPayments = {};
+
+            function shellSendToUnity(gameObjectName, method, value) {
+                var attempts = 0;
+                (function attempt() {
+                    attempts++;
+                    if (window.unityInstance && typeof window.unityInstance.SendMessage === 'function') {
+                        try { window.unityInstance.SendMessage(gameObjectName, method, value); } catch (e) { }
+                        return;
+                    }
+                    if (attempts < 150) setTimeout(attempt, 200);
+                })();
+            }
+
+            function shellSendProfile() {
+                var named = typeof shellName === 'string' && shellName.length > 0;
+                shellSendToUnity('U3D_FirebaseIntegration', 'OnUserProfileReceived', JSON.stringify({
+                    userId: named ? 'authenticated' : 'guest',
+                    displayName: named ? shellName : '',
+                    userType: 'visitor',
+                    paypalConnected: false,
+                    creatorUsername: ''
+                }));
+            }
+
+            function shellAnswerName(name) {
+                if (shellNameAnswered) return;
+                shellNameAnswered = true;
+                shellName = name;
+                if (shellProfileRequested) shellSendProfile();
+            }
+
+            function shellRequestId() {
+                try {
+                    var bytes = new Uint8Array(16);
+                    window.crypto.getRandomValues(bytes);
+                    return Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+                } catch (e) {
+                    return Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+                }
+            }
+
+            window.addEventListener('message', function (event) {
+                if (event.origin !== SHELL_ORIGIN || event.source !== window.parent) return;
+                var data = event.data;
+                if (!data || typeof data !== 'object' || typeof data.type !== 'string') return;
+                if (data.type === 'u3d-name') {
+                    shellAnswerName(typeof data.name === 'string' ? data.name : null);
+                } else if (data.type === 'u3d-tip-result') {
+                    var gameObjectName = shellPendingPayments[data.requestId];
+                    if (!gameObjectName) return;
+                    delete shellPendingPayments[data.requestId];
+                    shellSendToUnity(gameObjectName, 'OnPaymentComplete', data.status === 'completed' ? 'true' : 'false');
+                }
+            });
+
+            setTimeout(function () { shellAnswerName(null); }, 12000);
+
+            window.UnityGetUserProfile = function () {
+                shellProfileRequested = true;
+                if (shellNameAnswered) shellSendProfile();
+            };
+
+            window.StartDirectPayPalDualTransaction = function (paymentData) {
+                if (typeof paymentData === 'string') {
+                    try { paymentData = JSON.parse(paymentData); } catch (e) { paymentData = null; }
+                }
+                var gameObjectName = paymentData && paymentData.gameObjectName;
+                if (!gameObjectName) return;
+                window.currentPayPalGameObject = gameObjectName;
+                var amount = Math.round(Number(paymentData.totalAmount) * 100) / 100;
+                var itemName = String(paymentData.itemName || 'Tip').slice(0, 100);
+                var itemDescription = String(paymentData.itemDescription || '').slice(0, 500);
+                if (!isFinite(amount) || amount <= 0) {
+                    shellSendToUnity(gameObjectName, 'OnPaymentComplete', 'false');
+                    return;
+                }
+                var requestId = shellRequestId();
+                shellPendingPayments[requestId] = gameObjectName;
+                window.parent.postMessage({
+                    type: 'u3d-tip',
+                    requestId: requestId,
+                    itemName: itemName,
+                    itemDescription: itemDescription,
+                    amount: amount
+                }, SHELL_ORIGIN);
+            };
+
+            window.TestDirectPayPalConnection = function (gameObjectName) {
+                shellSendToUnity(gameObjectName, 'OnConnectionTestComplete', 'true');
+            };
+
+            window.parent.postMessage({ type: 'u3d-ready', v: 1 }, SHELL_ORIGIN);
+        }
+
         // ── Unity Loading ─────────────────────────────
         function loadUnity() {
             gtag('event', 'unity_load_start', { creator_name: environment.creatorUsername || 'platform', project_name: environment.projectName || 'main', content_type: 'unity_webgl' });
@@ -723,11 +827,11 @@
             }
  
             var buildUrl = "Build";
-            var loaderUrl = buildUrl + "/e8baea2d666154e28b2a6296ee8279af.loader.js?v=1784779531987";
+            var loaderUrl = buildUrl + "/4f957c40e05d274c2ef620aa8f94d627.loader.js?v=1798244358929";
             var config = {
-                dataUrl: buildUrl + "/f352c581f6ba2ee599f1c5c7d6854e18.data?v=1784779531987",
-                frameworkUrl: buildUrl + "/dc6e663c727866d6a6a257b100b73d69.framework.js?v=1784779531987",
-                codeUrl: buildUrl + "/5f694ef388dca86db7035b15a11784dc.wasm?v=1784779531987",
+                dataUrl: buildUrl + "/da4ba4d8a255067c4163564ff19533c0.data?v=1798244358929",
+                frameworkUrl: buildUrl + "/f5011b52ac6b39c23e10304b334a9666.framework.js?v=1798244358929",
+                codeUrl: buildUrl + "/8483fb87c985521f415b108b42a06327.wasm?v=1798244358929",
                 streamingAssetsUrl: "StreamingAssets",
                 companyName: "spacedolphin",
                 productName: "Spacedolphin's Magicalcapsulecritters",
@@ -818,10 +922,10 @@
         window.addEventListener('beforeunload', function() { gtag('event', 'page_exit', { total_time_on_page: Date.now() - pageStartTime, creator_name: environment.creatorUsername || 'platform', project_name: environment.projectName || 'main' }); });
  
         gtag('event', 'template_initialized', {
-            template_version: 'platform_domain_paypal_webxr_v2025',
+            template_version: 'platform_shell_v1',
             creator_name: environment.creatorUsername || 'platform',
             project_name: environment.projectName || 'main',
-            features: ['platform_domain_paypal', 'dual_transactions', 'pwa', 'ga4_tracking', 'load_balancer_injection', 'webxr_vr']
+            features: ['platform_domain_paypal', 'dual_transactions', 'pwa', 'ga4_tracking', 'load_balancer_injection', 'webxr_vr', 'platform_shell']
         });
  
         loadUnity();
