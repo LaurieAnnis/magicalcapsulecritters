@@ -1,9 +1,84 @@
 {
   "v": 1,
-  "show": false,
+  "show": true,
   "title": "",
   "message": "",
-  "desktop": [],
-  "touch": [],
-  "vr": []
+  "desktop": [
+    [
+      "WASD",
+      "Move"
+    ],
+    [
+      "Mouse",
+      "Look"
+    ],
+    [
+      "R",
+      "Interact or Drop"
+    ],
+    [
+      "X",
+      "Remove or Exit"
+    ],
+    [
+      "Space",
+      "Jump"
+    ],
+    [
+      "Shift",
+      "Sprint"
+    ]
+  ],
+  "touch": [
+    [
+      "Drag left side",
+      "Move"
+    ],
+    [
+      "Drag right side",
+      "Look"
+    ],
+    [
+      "Double-tap middle",
+      "Interact or Drop"
+    ],
+    [
+      "Settings, then Remove / Exit",
+      "Remove or Exit"
+    ],
+    [
+      "Double-tap bottom middle",
+      "Jump"
+    ],
+    [
+      "Hold left side, then drag",
+      "Sprint"
+    ]
+  ],
+  "vr": [
+    [
+      "Left stick",
+      "Move"
+    ],
+    [
+      "Right stick",
+      "Turn"
+    ],
+    [
+      "Right trigger",
+      "Interact or Drop"
+    ],
+    [
+      "X button",
+      "Remove or Exit"
+    ],
+    [
+      "A button",
+      "Jump"
+    ],
+    [
+      "Left trigger",
+      "Sprint"
+    ]
+  ]
 }
