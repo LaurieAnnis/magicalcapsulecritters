@@ -2,7 +2,7 @@
   "v": 1,
   "show": true,
   "title": "",
-  "message": "",
+  "message": "Interact with the package to pop out capsules, then again to throw! They grow when they touch water!",
   "desktop": [
     [
       "WASD",
@@ -17,16 +17,12 @@
       "Interact or Drop"
     ],
     [
-      "X",
-      "Remove or Exit"
-    ],
-    [
       "Space",
       "Jump"
     ],
     [
-      "Shift",
-      "Sprint"
+      "F",
+      "Fly"
     ]
   ],
   "touch": [
@@ -43,16 +39,8 @@
       "Interact or Drop"
     ],
     [
-      "Settings, then Remove / Exit",
-      "Remove or Exit"
-    ],
-    [
       "Double-tap bottom middle",
       "Jump"
-    ],
-    [
-      "Hold left side, then drag",
-      "Sprint"
     ]
   ],
   "vr": [
@@ -69,16 +57,12 @@
       "Interact or Drop"
     ],
     [
-      "X button",
-      "Remove or Exit"
-    ],
-    [
       "A button",
       "Jump"
     ],
     [
-      "Left trigger",
-      "Sprint"
+      "Left grip",
+      "Fly"
     ]
   ]
 }
