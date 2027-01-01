@@ -17,22 +17,26 @@
       "Interact or Drop"
     ],
     [
+      "X",
+      "Remove or Exit"
+    ],
+    [
       "Space",
       "Jump"
     ],
     [
       "Shift",
       "Sprint"
-    ],
-    [
-      "F",
-      "Fly"
     ]
   ],
   "touch": [
     [
       "Drag left side",
       "Move"
+    ],
+    [
+      "Press left side, wait, then drag",
+      "Sprint"
     ],
     [
       "Drag right side",
@@ -43,12 +47,12 @@
       "Interact or Drop"
     ],
     [
-      "Double-tap bottom middle",
-      "Jump"
+      "Settings, then Remove / Exit",
+      "Remove or Exit"
     ],
     [
-      "Hold left side, then drag",
-      "Sprint"
+      "Double-tap bottom middle",
+      "Jump"
     ]
   ],
   "vr": [
@@ -65,16 +69,16 @@
       "Interact or Drop"
     ],
     [
+      "X button",
+      "Remove or Exit"
+    ],
+    [
       "A button",
       "Jump"
     ],
     [
       "Left trigger",
       "Sprint"
-    ],
-    [
-      "Left grip",
-      "Fly"
     ]
   ]
 }
